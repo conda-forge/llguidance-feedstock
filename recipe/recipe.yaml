@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  name: llguidance
+  version: "1.11.0"
+
+package:
+  name: ${{ name }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/${{ name[0] }}/${{ name }}/${{ name }}-${{ version }}.tar.gz
+  sha256: 19cf5cdc148b1066f1ef805079b8f14d385d63bcab4cc00a5ed9ab0a029d9d47
+
+build:
+  number: 1
+  skip: is_abi3 and not is_python_min
+  python:
+    version_independent: ${{ is_abi3 }}
+  dynamic_linking:
+    overlinking_behavior: error
+    missing_dso_allowlist:
+      # maturin sets the install name to the full module name, so the extension's
+      # own name doesn't match its filename and is reported as overlinking.
+      - if: osx
+        then: "@rpath/llguidance._lib.*"
+  script:
+    env:
+      # https://github.com/rust-lang/cargo/issues/10583#issuecomment-1129997984
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+      CARGO_PROFILE_RELEASE_LTO: fat
+    content:
+      - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+      - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  build:
+    - ${{ compiler('rust') }}
+    - ${{ compiler('c') }}
+    - ${{ stdlib('c') }}
+    - cargo-bundle-licenses
+    - if: build_platform != target_platform
+      then:
+        - python
+        - cross-python_${{ target_platform }}
+        - maturin >=1.0,<2.0
+  host:
+    - python
+    - if: is_abi3
+      then: python-abi3
+    - maturin >=1.0,<2.0
+    - pip
+  run:
+    - python
+
+tests:
+  - python:
+      imports:
+        - llguidance
+      pip_check: true
+      python_version:
+        - if: is_abi3
+          then: ${{ python_min }}.*
+        - "*"
+  - if: is_abi3
+    then:
+      requirements:
+        run:
+          - abi3audit
+      script:
+        - if: unix
+          then: abi3audit $SP_DIR/llguidance/_lib.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}
+          else: abi3audit %SP_DIR%\llguidance\_lib.pyd -s -v --assume-minimum-abi3 ${{ python_min }}
+
+about:
+  homepage: https://github.com/guidance-ai/llguidance
+  summary: Bindings for the Low-level Guidance (llguidance) Rust library for use within Guidance
+  license: MIT
+  license_file:
+    - LICENSE
+    - parser/LICENSE
+    - toktrie_hf_tokenizers/LICENSE
+    - toktrie_hf_downloader/LICENSE
+    - toktrie_tiktoken/LICENSE
+    - toktrie/LICENSE
+    - THIRDPARTY.yml
+
+extra:
+  recipe-maintainers:
+    - shermansiu
