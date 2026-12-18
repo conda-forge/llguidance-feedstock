@@ -1,5 +1,5 @@
 {% set name = "llguidance" %}
-{% set version = "1.10.1" %}
+{% set version = "1.11.0" %}
 
 package:
   name: {{ name|lower }}
@@ -7,10 +7,10 @@ package:
 
 source:
   url: https://files.pythonhosted.org/packages/source/{{ name[0] }}/{{ name }}/{{ name.replace('-', '_') }}-{{ version }}.tar.gz
-  sha256: daed96b5d30d1a72e5b7d10c985ce246549f359ab9a50b382ae22a6cb5b528f4
+  sha256: 19cf5cdc148b1066f1ef805079b8f14d385d63bcab4cc00a5ed9ab0a029d9d47
 
 build:
-  number: 1
+  number: 0
   python_version_independent: true  # [is_abi3]
   skip: true  # [is_abi3 and not is_python_min]
   ignore_run_exports:
@@ -54,6 +54,7 @@ about:
     - parser/LICENSE
     - toktrie_hf_tokenizers/LICENSE
     - toktrie_hf_downloader/LICENSE
+    - toktrie_tiktoken/LICENSE
     - toktrie/LICENSE
     - THIRDPARTY.yml
 
