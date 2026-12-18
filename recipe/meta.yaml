@@ -54,6 +54,7 @@ about:
     - parser/LICENSE
     - toktrie_hf_tokenizers/LICENSE
     - toktrie_hf_downloader/LICENSE
+    - toktrie_tiktoken/LICENSE
     - toktrie/LICENSE
     - THIRDPARTY.yml
 
