@@ -20,6 +20,11 @@ build:
     version_independent: ${{ is_abi3 }}
   dynamic_linking:
     overlinking_behavior: error
+    missing_dso_allowlist:
+      # maturin sets the install name to the full module name, so the extension's
+      # own name doesn't match its filename and is reported as overlinking.
+      - if: osx
+        then: "@rpath/llguidance._lib.*"
   script:
     env:
       # https://github.com/rust-lang/cargo/issues/10583#issuecomment-1129997984
